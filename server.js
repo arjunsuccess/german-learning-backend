@@ -4,18 +4,13 @@ const fs = require("fs");
 const path = require("path");
 
 const app = express();
+const PORT = 5000;
 
-// 🔴 IMPORTANT: Render/hosting uses dynamic PORT
-const PORT = process.env.PORT || 5000;
+const ADMIN_PASSWORD = "1234";
 
-// 🔐 Admin password (change later for security)
-const ADMIN_PASSWORD = "159753";
-
-// Middleware
 app.use(cors());
 app.use(express.json());
 
-// DB file
 const dbPath = path.join(__dirname, "database.json");
 
 function getDB() {
@@ -26,28 +21,16 @@ function saveDB(data) {
     fs.writeFileSync(dbPath, JSON.stringify(data, null, 2));
 }
 
-// =====================
-// TEST ROUTE
-// =====================
-app.get("/", (req, res) => {
-    res.send("Backend Running");
-});
-
-app.get("/test", (req, res) => {
-    res.json({ message: "Backend OK" });
-});
-
-// =====================
-// STUDENT LOGIN
-// =====================
+/* =====================
+   LOGIN
+===================== */
 app.post("/login", (req, res) => {
     let { phone, dob } = req.body;
 
     const db = getDB();
-    phone = phone.trim();
 
     const user = db.students.find(s =>
-        s.phone.trim() === phone &&
+        s.phone.trim() === phone.trim() &&
         s.dob === dob
     );
 
@@ -56,9 +39,9 @@ app.post("/login", (req, res) => {
     res.json({ success: true, user });
 });
 
-// =====================
-// ADMIN LOGIN
-// =====================
+/* =====================
+   ADMIN LOGIN
+===================== */
 app.post("/admin-login", (req, res) => {
     const { password } = req.body;
 
@@ -69,50 +52,68 @@ app.post("/admin-login", (req, res) => {
     res.json({ success: false });
 });
 
-// =====================
-// ADD STUDENT
-// =====================
+/* =====================
+   ADD STUDENT
+===================== */
 app.post("/add-student", (req, res) => {
     const db = getDB();
 
-    db.students.push(req.body);
+    const newStudent = {
+        ...req.body,
+        access: req.body.access || [],
+        exams: {
+            classTests: [],
+            mainExams: []
+        }
+    };
+
+    const exists = db.students.find(s => s.phone === newStudent.phone);
+
+    if (exists) {
+        return res.json({ success: false, message: "Student exists" });
+    }
+
+    db.students.push(newStudent);
     saveDB(db);
 
     res.json({ success: true });
 });
 
-// =====================
-// UPDATE COURSE
-// =====================
+/* =====================
+   UPDATE ACCESS (COURSE REPLACEMENT)
+===================== */
 app.post("/update-course", (req, res) => {
-    const { phone, course, password } = req.body;
+    const { phone, access, password } = req.body;
 
-    if (password !== ADMIN_PASSWORD)
+    if (password !== ADMIN_PASSWORD) {
         return res.json({ success: false });
+    }
 
     const db = getDB();
-
     const user = db.students.find(s => s.phone === phone);
+
     if (!user) return res.json({ success: false });
 
-    user.course = course;
+    user.access = access; // IMPORTANT CHANGE
+
     saveDB(db);
 
     res.json({ success: true });
 });
 
-// =====================
-// UPDATE MARKS
-// =====================
+/* =====================
+   UPDATE MARKS
+===================== */
 app.post("/update-marks", (req, res) => {
     const { phone, type, index, score, password } = req.body;
 
-    if (password !== ADMIN_PASSWORD)
+    if (password !== ADMIN_PASSWORD) {
         return res.json({ success: false });
+    }
 
     const db = getDB();
-
     const user = db.students.find(s => s.phone === phone);
+
     if (!user) return res.json({ success: false });
 
     if (type === "class") {
@@ -130,9 +131,10 @@ app.post("/update-marks", (req, res) => {
     res.json({ success: true });
 });
 
-// =====================
-// START SERVER
-// =====================
+app.get("/test", (req, res) => {
+    res.json({ message: "Backend OK" });
+});
+
 app.listen(PORT, () => {
-    console.log("Backend running on port " + PORT);
+    console.log("Backend running on http://127.0.0.1:" + PORT);
 });

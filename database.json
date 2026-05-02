@@ -3,16 +3,17 @@
     {
       "phone": "9999999999",
       "dob": "2000-01-01",
-      "name": "Test Student",
-      "age": 22,
-      "address": "Tamil Nadu",
-      "course": "A1-A2",
+      "name": "Arjun",
+      "age": 20,
+      "address": "India",
+      "access": ["A1", "A2"],
       "exams": {
         "classTests": [
-          { "name": "Test 1", "score": "80", "date": "2026-01-01" }
+          { "name": "Test 1", "score": 80 },
+          { "name": "Test 2", "score": 90 }
         ],
         "mainExams": [
-          { "name": "Final", "score": "85", "date": "2026-02-01" }
+          { "name": "Final 1", "score": 85 }
         ]
       }
     }

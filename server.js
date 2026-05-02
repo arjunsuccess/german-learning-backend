@@ -9,7 +9,7 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 // 🔐 Admin password (change later for security)
-const ADMIN_PASSWORD = "1234";
+const ADMIN_PASSWORD = "159753";
 
 // Middleware
 app.use(cors());

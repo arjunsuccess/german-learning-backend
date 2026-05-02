@@ -8,13 +8,8 @@
       "address": "India",
       "access": ["A1", "A2"],
       "exams": {
-        "classTests": [
-          { "name": "Test 1", "score": 80 },
-          { "name": "Test 2", "score": 90 }
-        ],
-        "mainExams": [
-          { "name": "Final 1", "score": 85 }
-        ]
+        "classTests": [],
+        "mainExams": []
       }
     }
   ]

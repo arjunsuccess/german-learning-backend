@@ -4,7 +4,7 @@ const fs = require("fs");
 const path = require("path");
 
 const app = express();
-const PORT = 5000;
+const PORT = process.env.PORT || 5000;
 
 const ADMIN_PASSWORD = "1234";
 
@@ -25,13 +25,12 @@ function saveDB(data) {
    LOGIN
 ===================== */
 app.post("/login", (req, res) => {
-    let { phone, dob } = req.body;
+    const { phone, dob } = req.body;
 
     const db = getDB();
 
-    const user = db.students.find(s =>
-        s.phone.trim() === phone.trim() &&
-        s.dob === dob
+    const user = db.students.find(
+        s => s.phone === phone && s.dob === dob
     );
 
     if (!user) return res.json({ success: false });
@@ -59,7 +58,11 @@ app.post("/add-student", (req, res) => {
     const db = getDB();
 
     const newStudent = {
-        ...req.body,
+        phone: req.body.phone,
+        dob: req.body.dob,
+        name: req.body.name,
+        age: req.body.age,
+        address: req.body.address,
         access: req.body.access || [],
         exams: {
             classTests: [],
@@ -70,7 +73,7 @@ app.post("/add-student", (req, res) => {
     const exists = db.students.find(s => s.phone === newStudent.phone);
 
     if (exists) {
-        return res.json({ success: false, message: "Student exists" });
+        return res.json({ success: false, message: "Already exists" });
     }
 
     db.students.push(newStudent);
@@ -80,7 +83,7 @@ app.post("/add-student", (req, res) => {
 });
 
 /* =====================
-   UPDATE ACCESS (COURSE REPLACEMENT)
+   UPDATE ACCESS (MAIN FIX)
 ===================== */
 app.post("/update-course", (req, res) => {
     const { phone, access, password } = req.body;
@@ -90,11 +93,12 @@ app.post("/update-course", (req, res) => {
     }
 
     const db = getDB();
+
     const user = db.students.find(s => s.phone === phone);
 
     if (!user) return res.json({ success: false });
 
-    user.access = access; // IMPORTANT CHANGE
+    user.access = access || [];
 
     saveDB(db);
 
@@ -136,5 +140,5 @@ app.get("/test", (req, res) => {
 });
 
 app.listen(PORT, () => {
-    console.log("Backend running on http://127.0.0.1:" + PORT);
+    console.log("Server running on port " + PORT);
 });
